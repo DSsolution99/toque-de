@@ -17,12 +17,12 @@ jobs:
           distribution: temurin
           java-version: 17
       - name: Tests and build
-        run: ./gradlew --no-daemon :core:test :app:assembleDebug
+        run: ./gradlew --no-daemon :core:test :app:assembleDebug :app:assembleRelease
       - name: Test APK
         uses: actions/upload-artifact@v4
         with:
           name: toque-test-apk
-          path: app/build/outputs/apk/debug/*.apk
+          path: app/build/outputs/apk/*/*.apk
           retention-days: 7
       - name: Performance
         if: always()
