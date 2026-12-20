@@ -85,6 +85,8 @@ class MainActivity : Activity() {
         setContentView(root)
         // Les versions 1.2.5 à 1.2.11 coupaient le rétroéclairage elles-mêmes : s'il est resté à 0, on le rallume.
         if (hardware) Backlight.repair()
+        // Le noyau allume l'anneau en bleu à chaque démarrage : on l'éteint tant qu'aucun programme ne tourne.
+        if (hardware) Backlight.ring(false)
 
         try {
             tone = ToneGenerator(AudioManager.STREAM_NOTIFICATION, 85)
@@ -135,6 +137,8 @@ class MainActivity : Activity() {
     override fun onStart() {
         super.onStart()
         unsubscribe = app.machine.onSnapshot { s ->
+            // Anneau lumineux : allumé pendant un programme, éteint sinon (voir [Backlight.ring]).
+            if (hardware) Backlight.ring(s.busy)
             // Programme en cours ou vrai poids posé (on pèse) : l'écran reste allumé. La balance oscille
             // au repos (−15 ↔ −20 g) : on compare à une référence, avec 20 g d'écart au moins.
             if (s.busy) wake("programme en cours")
